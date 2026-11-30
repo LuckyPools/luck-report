@@ -22,7 +22,8 @@ public class ChartController extends BaseController {
     @RequestMapping("/storeData")
     public void storeData() {
         String chartId = req.getParameter("_chartId");
-        ChartData chartData = ChartScopeCache.getChartData(chartId);
+        String reportPath = req.getParameter("reportPath");
+        ChartData chartData = ChartScopeCache.getChartData(reportPath, chartId);
         if (chartData == null) return;
         String base64Data = req.getParameter("_base64Data");
         String prefix = "data:image/png;base64,";
@@ -32,7 +33,7 @@ public class ChartController extends BaseController {
         String height = req.getParameter("_height");
         chartData.setHeight(UnitUtils.pixelToPoint(Integer.parseInt(height)));
         chartData.setWidth(UnitUtils.pixelToPoint(Integer.parseInt(width)));
-        ChartScopeCache.putChartData(chartId, chartData);
+        ChartScopeCache.putChartData(reportPath, chartId, chartData);
     }
 
 }
