@@ -16,6 +16,7 @@
 package com.luck.report.core.provider.image;
 
 import com.luck.report.core.exception.ReportComputeException;
+import com.luck.report.core.utils.ImageUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
@@ -24,6 +25,7 @@ import org.springframework.util.ResourceUtils;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 
 /**
  * @author Jacky.gao
@@ -35,13 +37,13 @@ public class DefaultImageProvider implements ImageProvider, ApplicationContextAw
 
     @Override
     public InputStream getImage(String path) {
+        ImageUtils.validatePath(path);
         try {
             if (path.startsWith(ResourceUtils.CLASSPATH_URL_PREFIX) || path.startsWith("/WEB-INF")) {
                 return applicationContext.getResource(path).getInputStream();
-            } else {
-                path = baseWebPath + path;
-                return new FileInputStream(path);
             }
+            Path localPath = ImageUtils.buildLocalPath(baseWebPath, path);
+            return new FileInputStream(localPath.toFile());
         } catch (IOException e) {
             throw new ReportComputeException(e);
         }

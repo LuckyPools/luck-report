@@ -727,7 +727,7 @@ const zh = {
             "upload": "上传",
             "sizeExceedTip": "图片文件大小不能超过1MB",
             "p": "路径",
-            "tip": "默认支持以classpath:开头位于classpath下的图片文件，或以/开头位于WEB应用根下或某目录下的图片文件",
+            "tip": "支持 classpath:、/（图片存储目录）或 http(s)；classpath 与本地路径仅允许 png/jpg/jpeg/gif/bmp/webp/svg/tif/tiff/ico/wbmp",
             "expand": "内容展开方向",
             "down": "向下",
             "right": "向右",

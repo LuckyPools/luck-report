@@ -18,6 +18,7 @@ package com.luck.report.core.image;
 import com.luck.report.core.Utils;
 import com.luck.report.core.exception.ReportComputeException;
 import com.luck.report.core.provider.image.ImageProvider;
+import com.luck.report.core.utils.ImageUtils;
 import org.springframework.context.ApplicationContext;
 
 import java.io.IOException;
@@ -50,9 +51,11 @@ public class StaticImageProcessor implements ImageProcessor<String> {
         } catch (Exception ex) {
             ApplicationContext applicationContext = Utils.getApplicationContext();
             log.warning("Image [" + path + "] not exist,use default picture.");
-            String imageNotExistPath = "classpath:images/image-not-exist.jpg";
+            if (applicationContext == null) {
+                throw new ReportComputeException("ApplicationContext is unavailable for default image.");
+            }
             try {
-                return applicationContext.getResource(imageNotExistPath).getInputStream();
+                return applicationContext.getResource(ImageUtils.IMAGE_NOT_EXIST_PATH).getInputStream();
             } catch (IOException e1) {
                 throw new ReportComputeException(e1);
             }

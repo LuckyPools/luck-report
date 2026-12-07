@@ -32,23 +32,30 @@ import java.util.List;
  * @since 2016年12月4日
  */
 public class ClasspathReportProvider implements ReportProvider, ApplicationContextAware {
+    public static final String SUFFIX = ".ureport.xml";
     private ApplicationContext applicationContext;
 
     @Override
     public InputStream loadReport(String file) {
+        if (file == null) {
+            throw new ReportException("Report path can not be null.");
+        }
+        if (!file.isEmpty() && !file.endsWith(SUFFIX)) {
+            file = file + SUFFIX;
+        }
         Resource resource = applicationContext.getResource(file);
         try {
             return resource.getInputStream();
         } catch (IOException e) {
             String newFileName = null;
             if (file.startsWith("classpath:")) {
-                newFileName = "classpath*:" + file.substring(10, file.length());
+                newFileName = "classpath*:" + file.substring(10);
             } else if (file.startsWith("classpath*:")) {
-                newFileName = "classpath:" + file.substring(11, file.length());
+                newFileName = "classpath:" + file.substring(11);
             }
             if (newFileName != null) {
                 try {
-                    return applicationContext.getResource(file).getInputStream();
+                    return applicationContext.getResource(newFileName).getInputStream();
                 } catch (IOException ex) {
                     throw new ReportException(e);
                 }

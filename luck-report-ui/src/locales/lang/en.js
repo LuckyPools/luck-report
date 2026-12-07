@@ -716,7 +716,7 @@ const en = {
             "upload": "Upload",
             "sizeExceedTip": "Image file size cannot exceed 1MB",
             "p": "Path",
-            "tip": "The default supports image starting with \"classpath:\" or \"/\"",
+            "tip": "Supports classpath:, / (image store), or http(s); classpath/local paths only allow png/jpg/jpeg/gif/bmp/webp/svg/tif/tiff/ico/wbmp",
             "expand": "Expand",
             "down": "Down",
             "right": "Right",
