@@ -5,8 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.luck.cloud</groupId>
-        <artifactId>luck-report-server</artifactId>
+        <artifactId>luck-report-starter</artifactId>
         <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>luck-report-spring-boot2-starter</artifactId>
