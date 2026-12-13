@@ -8,13 +8,11 @@ public class SwitchParser implements FormParser<SwitchComponent> {
     public SwitchComponent parse(Element element) {
         SwitchComponent component = new SwitchComponent();
         component.setLabel(FormParserUtils.parseStringAttribute(element.attributeValue("label")));
-        component.setActiveColor(FormParserUtils.parseStringAttribute(element.attributeValue("activeColor")));
-        component.setInactiveColor(FormParserUtils.parseStringAttribute(element.attributeValue("inactiveColor")));
         component.setTag(FormParserUtils.parseStringAttribute(element.attributeValue("tag")));
         component.setTagIcon(FormParserUtils.parseStringAttribute(element.attributeValue("tagIcon")));
-        
-        component.setActiveValue(FormParserUtils.parseBooleanAttribute(element.attributeValue("activeValue")));
-        component.setInactiveValue(FormParserUtils.parseBooleanAttribute(element.attributeValue("inactiveValue")));
+
+        component.setActiveValue(FormParserUtils.parseStringAttribute(element.attributeValue("activeValue")));
+        component.setInactiveValue(FormParserUtils.parseStringAttribute(element.attributeValue("inactiveValue")));
 
         component.setSpan(FormParserUtils.parseIntAttribute(element.attributeValue("span")));
         component.setLabelWidth(FormParserUtils.parseStringAttribute(element.attributeValue("labelWidth")));
