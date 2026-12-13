@@ -8,11 +8,8 @@ public class InputNumberParser implements FormParser<InputNumberComponent> {
     public InputNumberComponent parse(Element element) {
         InputNumberComponent component = new InputNumberComponent();
         component.setLabel(FormParserUtils.parseStringAttribute(element.attributeValue("label")));
-        component.setControlsPosition(FormParserUtils.parseStringAttribute(element.attributeValue("controlsPosition")));
         component.setTag(FormParserUtils.parseStringAttribute(element.attributeValue("tag")));
         component.setTagIcon(FormParserUtils.parseStringAttribute(element.attributeValue("tagIcon")));
-
-        component.setStepStrictly(FormParserUtils.parseBooleanAttribute(element.attributeValue("stepStrictly")));
 
         component.setSpan(FormParserUtils.parseIntAttribute(element.attributeValue("span")));
         component.setLabelWidth(FormParserUtils.parseStringAttribute(element.attributeValue("labelWidth")));

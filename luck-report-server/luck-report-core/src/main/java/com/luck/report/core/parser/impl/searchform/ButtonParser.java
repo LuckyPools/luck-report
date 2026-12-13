@@ -9,8 +9,6 @@ public class ButtonParser implements FormParser<ButtonComponent> {
         ButtonComponent button = new ButtonComponent();
         button.setLabel(FormParserUtils.parseStringAttribute(element.attributeValue("label")));
         button.setType(FormParserUtils.parseStringAttribute(element.attributeValue("type")));
-        button.setSize(FormParserUtils.parseStringAttribute(element.attributeValue("size")));
-        button.setIcon(FormParserUtils.parseStringAttribute(element.attributeValue("icon")));
         button.setTag(FormParserUtils.parseStringAttribute(element.attributeValue("tag")));
         button.setChangeTag(FormParserUtils.parseBooleanAttribute(element.attributeValue("changeTag")));
 

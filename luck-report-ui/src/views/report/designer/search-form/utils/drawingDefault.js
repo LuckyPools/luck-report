@@ -15,12 +15,6 @@ export function initDrawingDefaultValue() {
       span: 24,
       style: {width: '100%'},
       clearable: true,
-      prepend: '',
-      append: '',
-      'prefixIcon': 'u-icon-mobile',
-      'suffixIcon': '',
-      maxlength: 11,
-      'showWordLimit': true,
       required: true,
       changeTag: true,
       regList: [{

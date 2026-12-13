@@ -10,7 +10,6 @@ public class SelectComponent extends BaseInputComponent {
     private static final long serialVersionUID = 1L;
     private boolean multiple;
     private boolean clearable;
-    private boolean filterable;
     private String placeholder;
     private List<Option> options;
     private String defaultValue;
@@ -41,14 +40,6 @@ public class SelectComponent extends BaseInputComponent {
 
     public void setClearable(boolean clearable) {
         this.clearable = clearable;
-    }
-
-    public boolean isFilterable() {
-        return filterable;
-    }
-
-    public void setFilterable(boolean filterable) {
-        this.filterable = filterable;
     }
 
     public String getPlaceholder() {

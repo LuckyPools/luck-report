@@ -12,8 +12,6 @@ public class CheckboxGroupParser implements FormParser<CheckboxGroupComponent> {
     public CheckboxGroupComponent parse(Element element) {
         CheckboxGroupComponent component = new CheckboxGroupComponent();
         component.setLabel(FormParserUtils.parseStringAttribute(element.attributeValue("label")));
-        component.setOptionType(FormParserUtils.parseStringAttribute(element.attributeValue("optionType")));
-        component.setSize(FormParserUtils.parseStringAttribute(element.attributeValue("size")));
         component.setTag(FormParserUtils.parseStringAttribute(element.attributeValue("tag")));
         component.setTagIcon(FormParserUtils.parseStringAttribute(element.attributeValue("tagIcon")));
 

@@ -12,11 +12,9 @@ public class RadioGroupParser implements FormParser<RadioGroupComponent> {
     public RadioGroupComponent parse(Element element) {
         RadioGroupComponent component = new RadioGroupComponent();
         component.setLabel(FormParserUtils.parseStringAttribute(element.attributeValue("label")));
-        component.setOptionType(FormParserUtils.parseStringAttribute(element.attributeValue("optionType")));
-        component.setSize(FormParserUtils.parseStringAttribute(element.attributeValue("size")));
         component.setTag(FormParserUtils.parseStringAttribute(element.attributeValue("tag")));
         component.setTagIcon(FormParserUtils.parseStringAttribute(element.attributeValue("tagIcon")));
-        
+
         component.setBorder(FormParserUtils.parseBooleanAttribute(element.attributeValue("border")));
 
         component.setSpan(FormParserUtils.parseIntAttribute(element.attributeValue("span")));

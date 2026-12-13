@@ -13,13 +13,6 @@ public class InputParser implements FormParser<InputComponent> {
         component.setTagIcon(FormParserUtils.parseStringAttribute(element.attributeValue("tagIcon")));
 
         component.setClearable(FormParserUtils.parseBooleanAttribute(element.attributeValue("clearable")));
-        component.setMaxlength(FormParserUtils.parseStringAttribute(element.attributeValue("maxlength")));
-        component.setShowWordLimit(FormParserUtils.parseBooleanAttribute(element.attributeValue("showWordLimit")));
-
-        component.setPrepend(FormParserUtils.parseStringAttribute(element.attributeValue("prepend")));
-        component.setAppend(FormParserUtils.parseStringAttribute(element.attributeValue("append")));
-        component.setPrefixIcon(FormParserUtils.parseStringAttribute(element.attributeValue("prefixIcon")));
-        component.setSuffixIcon(FormParserUtils.parseStringAttribute(element.attributeValue("suffixIcon")));
 
         component.setSpan(FormParserUtils.parseIntAttribute(element.attributeValue("span")));
         component.setLabelWidth(FormParserUtils.parseStringAttribute(element.attributeValue("labelWidth")));

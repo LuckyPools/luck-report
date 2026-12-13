@@ -9,9 +9,7 @@ import java.util.List;
 public class RadioGroupComponent extends BaseInputComponent {
     private static final long serialVersionUID = 1L;
     private List<Option> options;
-    private String optionType;
     private boolean border;
-    private String size;
     private String defaultValue;
     private String optionSource;
     private DatasetOption datasetOption;
@@ -26,28 +24,12 @@ public class RadioGroupComponent extends BaseInputComponent {
         return "";
     }
 
-    public String getOptionType() {
-        return optionType;
-    }
-
-    public void setOptionType(String optionType) {
-        this.optionType = optionType;
-    }
-
     public boolean isBorder() {
         return border;
     }
 
     public void setBorder(boolean border) {
         this.border = border;
-    }
-
-    public String getSize() {
-        return size;
-    }
-
-    public void setSize(String size) {
-        this.size = size;
     }
 
     public List<Option> getOptions() {

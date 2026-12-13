@@ -285,12 +285,6 @@ public class TransformUReportUtils {
         newComponent.addAttribute("placeholder", "请输入" + (oldComponent.attributeValue("label") != null ? oldComponent.attributeValue("label") : ""));
         newComponent.addAttribute("style", "{\"width\":\"100%\"}");
         newComponent.addAttribute("clearable", "true");
-        newComponent.addAttribute("prepend", "");
-        newComponent.addAttribute("append", "");
-        newComponent.addAttribute("prefixIcon", "");
-        newComponent.addAttribute("suffixIcon", "");
-        newComponent.addAttribute("maxlength", "null");
-        newComponent.addAttribute("showWordLimit", "false");
         newComponent.addAttribute("defaultValue", "null");
         newComponent.addAttribute("document", "/component/input");
 
@@ -341,9 +335,7 @@ public class TransformUReportUtils {
         newComponent.addAttribute("tag", "u-radio-group");
         newComponent.addAttribute("tagIcon", "radio");
         newComponent.addAttribute("style", "{}");
-        newComponent.addAttribute("optionType", "default");
         newComponent.addAttribute("border", "false");
-        newComponent.addAttribute("size", "medium");
         newComponent.addAttribute("defaultValue", "false");
         newComponent.addAttribute("document", "/component/radio");
 
@@ -372,9 +364,7 @@ public class TransformUReportUtils {
         newComponent.addAttribute("tagIcon", "checkbox");
         newComponent.addAttribute("defaultValue", "[]");
         newComponent.addAttribute("style", "{}");
-        newComponent.addAttribute("optionType", "default");
         newComponent.addAttribute("border", "false");
-        newComponent.addAttribute("size", "medium");
         newComponent.addAttribute("document", "/component/checkbox");
 
         for (Map.Entry<String, String> entry : commonAttributes.entrySet()) {
@@ -403,7 +393,6 @@ public class TransformUReportUtils {
         newComponent.addAttribute("placeholder", "请选择" + (oldComponent.attributeValue("label") != null ? oldComponent.attributeValue("label") : ""));
         newComponent.addAttribute("style", "{}");
         newComponent.addAttribute("clearable", "true");
-        newComponent.addAttribute("filterable", "false");
         newComponent.addAttribute("multiple", "false");
         newComponent.addAttribute("defaultValue", "null");
         newComponent.addAttribute("document", "/component/select");
