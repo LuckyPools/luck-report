@@ -97,28 +97,6 @@
             @input="onDefaultValueInput"
           />
         </u-form-item>
-        <u-form-item v-if="activeData.tag==='u-checkbox-group'" :label="$t('searchForm.minSelect')">
-          <u-input-number
-            :value="activeData.min"
-            :min="0"
-            :placeholder="$t('searchForm.minSelect')"
-            @input="$set(activeData, 'min', $event?$event:undefined)"
-          />
-        </u-form-item>
-        <u-form-item v-if="activeData.tag==='u-checkbox-group'" :label="$t('searchForm.maxSelect')">
-          <u-input-number
-            :value="activeData.max"
-            :min="0"
-            :placeholder="$t('searchForm.maxSelect')"
-            @input="$set(activeData, 'max', $event?$event:undefined)"
-          />
-        </u-form-item>
-        <!-- <u-form-item v-if="activeData.prepend!==undefined" label="前缀">
-          <u-input v-model="activeData.prepend" placeholder="请输入前缀" />
-        </u-form-item>
-        <u-form-item v-if="activeData.append!==undefined" label="后缀">
-          <u-input v-model="activeData.append" placeholder="请输入后缀" />
-        </u-form-item> -->
           <u-form-item v-if="activeData.tag === 'u-input-number'" :label="$t('searchForm.minValue')">
             <u-input-number
               :value="activeData.min"
@@ -140,35 +118,6 @@
               && activeData.min > activeData.max"
           >
             <span class="form-item-explain-error">{{ $t('searchForm.minMaxInvalid') }}</span>
-          </u-form-item>
-          <u-form-item v-if="activeData.step !== undefined" :label="$t('searchForm.step')">
-            <u-input-number v-model="activeData.step" :placeholder="$t('searchForm.stepCount')" />
-          </u-form-item>
-          <!-- <u-form-item v-if="activeData.tag === 'u-input-number'" label="精度">
-            <u-input-number v-model="activeData.precision" :min="0" placeholder="精度" />
-          </u-form-item> -->
-          <!-- <u-form-item v-if="activeData.tag === 'u-input-number'" label="按钮位置">
-            <u-radio-group v-model="activeData['controlsPosition']" button>
-              <u-radio label="" size="small">
-                默认
-              </u-radio>
-              <u-radio label="right" size="small">
-                右侧
-              </u-radio>
-            </u-radio-group>
-          </u-form-item> -->
-          <!-- <u-form-item v-if="activeData.maxlength !== undefined" label="最多输入">
-            <u-input v-model="activeData.maxlength" placeholder="请输入字符长度">
-              <template slot="append">
-                个字符
-              </template>
-            </u-input>
-          </u-form-item> -->
-          <u-form-item v-if="activeData['activeText'] !== undefined" :label="$t('searchForm.activeText')">
-            <u-input v-model="activeData['activeText']" :placeholder="$t('searchForm.enterActiveText')" />
-          </u-form-item>
-          <u-form-item v-if="activeData['inactiveText'] !== undefined" :label="$t('searchForm.inactiveText')">
-            <u-input v-model="activeData['inactiveText']" :placeholder="$t('searchForm.enterInactiveText')" />
           </u-form-item>
           <u-form-item v-if="activeData['activeValue'] !== undefined" :label="$t('searchForm.activeValue')">
             <u-input
@@ -211,7 +160,7 @@
               @input="setTimeValue($event)"
             />
           </u-form-item>
-          <template v-if="['u-checkbox-group', 'u-radio-group', 'u-select'].indexOf(activeData.tag) > -1">
+          <template v-if="['u-checkbox-group', 'u-radio-group', 'u-select', 'u-tree-select'].indexOf(activeData.tag) > -1">
             <u-divider>{{ $t('searchForm.options') }}</u-divider>
             <u-form-item :label="$t('searchForm.optionSource')">
               <u-radio-group
@@ -227,30 +176,12 @@
                 </u-radio>
               </u-radio-group>
             </u-form-item>
-            <!-- 静态选项：手工录入（现状保留） -->
             <template v-if="(activeData.optionSource || 'static') !== 'dataset'">
-              <draggable
-                :list="activeData.options"
-                :animation="340"
-                group="selectItem"
-                handle=".option-drag"
-              >
-                <div v-for="(item, index) in activeData.options" :key="index" class="select-item">
-                  <div class="select-line-icon option-drag">
-                    <i class="iconfont icon-success" />
-                  </div>
-                  <u-input v-model="item.label" :placeholder="$t('searchForm.optionName')" size="small" />
-                  <u-input
-                    :placeholder="$t('searchForm.optionValue')"
-                    size="small"
-                    :value="item.value"
-                    @input="setOptionValue(item, $event)"
-                  />
-                  <div class="close-btn select-line-icon" @click="activeData.options.splice(index, 1)">
-                    <i class="iconfont icon-delete" />
-                  </div>
-                </div>
-              </draggable>
+              <static-option-editor
+                :value="activeData.options || []"
+                :hierarchical="activeData.tag === 'u-tree-select'"
+                @input="onStaticOptionsInput"
+              />
               <div style="margin-left: 20px;">
                 <u-button
                   style="padding-bottom: 0"
@@ -262,7 +193,6 @@
                 </u-button>
               </div>
             </template>
-            <!-- 数据集选项：绑定数据集 + 标签/值字段 -->
             <template v-else>
               <u-form-item :label="$t('searchForm.optionSourceDataset')">
                 <u-select
@@ -297,7 +227,19 @@
                   <u-option v-for="f in datasetFieldNames" :key="f" :label="f" :value="f" />
                 </u-select>
               </u-form-item>
-              <!-- 级联参数绑定：把其它查询字段的当前值作为数据集查询参数（仅有参数定义的数据集支持） -->
+              <u-form-item
+                v-if="activeData.tag === 'u-tree-select' && activeData.datasetOption"
+                :label="$t('searchForm.datasetParentField')"
+              >
+                <u-select
+                  v-model="activeData.datasetOption.parentField"
+                  clearable
+                  :placeholder="$t('searchForm.selectDatasetParentField')"
+                  :style="{width: '100%'}"
+                >
+                  <u-option v-for="f in datasetFieldNames" :key="f" :label="f" :value="f" />
+                </u-select>
+              </u-form-item>
               <template v-if="activeData.datasetOption && datasetParamNames.length">
                 <u-divider>{{ $t('searchForm.paramBinding') }}</u-divider>
                 <div
@@ -346,61 +288,19 @@
           </template>
 
           <u-form-item
-            v-if="activeData.optionType !== undefined &&
-              ['u-radio-group', 'u-checkbox-group'].indexOf(activeData.tag) === -1"
-            :label="$t('searchForm.optionStyle')"
-          >
-            <u-radio-group v-model="activeData.optionType" button>
-              <u-radio label="default" size="small">
-                {{ $t('searchForm.default') }}
-              </u-radio>
-              <u-radio label="button" size="small">
-                {{ $t('searchForm.button') }}
-              </u-radio>
-            </u-radio-group>
-          </u-form-item>
-          <u-form-item
-            v-if="activeData.border !== undefined && activeData.optionType === 'default'"
+            v-if="activeData.border !== undefined"
             :label="$t('searchForm.bordered')"
           >
             <u-switch v-model="activeData.border" />
           </u-form-item>
-          <u-form-item
-            v-if="activeData.size !== undefined &&
-              (activeData.optionType === 'button' || activeData.border) &&
-              ['u-radio-group', 'u-checkbox-group'].indexOf(activeData.tag) === -1"
-            :label="$t('searchForm.optionSize')"
-          >
-            <u-radio-group v-model="activeData.size" button>
-              <u-radio label="medium" size="small">
-                {{ $t('searchForm.medium') }}
-              </u-radio>
-              <u-radio label="small" size="small">
-                {{ $t('searchForm.small') }}
-              </u-radio>
-              <u-radio label="mini" size="small">
-                {{ $t('searchForm.mini') }}
-              </u-radio>
-            </u-radio-group>
-          </u-form-item>
-          <!-- <u-form-item v-if="activeData['showWordLimit'] !== undefined" label="输入统计">
-            <u-switch v-model="activeData['showWordLimit']" />
-          </u-form-item> -->
-          <!-- <u-form-item v-if="activeData.tag === 'u-input-number'" label="严格步数">
-            <u-switch v-model="activeData['stepStrictly']" />
-          </u-form-item> -->
           <u-form-item v-if="activeData.clearable !== undefined" :label="$t('searchForm.clearable')">
             <u-switch v-model="activeData.clearable" />
           </u-form-item>
-          <u-form-item v-if="activeData.showTip !== undefined" :label="$t('searchForm.showTip')">
-            <u-switch v-model="activeData.showTip" />
-          </u-form-item>
-
-          <!-- <u-form-item v-if="activeData.tag === 'u-select'" label="是否可搜索">
-            <u-switch v-model="activeData.filterable" />
-          </u-form-item> -->
-          <u-form-item v-if="activeData.tag === 'u-select'" :label="$t('searchForm.multiple')">
+          <u-form-item v-if="activeData.tag === 'u-select' || activeData.tag === 'u-tree-select'" :label="$t('searchForm.multiple')">
             <u-switch v-model="activeData.multiple" @input="multipleChange" />
+          </u-form-item>
+          <u-form-item v-if="activeData.tag === 'u-tree-select'" :label="$t('searchForm.treeDefaultExpandAll')">
+            <u-switch v-model="activeData.treeDefaultExpandAll" />
           </u-form-item>
           <u-form-item v-if="activeData.required !== undefined" :label="$t('searchForm.required')">
             <u-switch v-model="activeData.required" />
@@ -507,7 +407,7 @@
 /* eslint-disable */
 
 import draggable from 'vuedraggable'
-import {toSafeNumber,} from '../utils'
+import { toSafeNumber, parseSwitchValue } from '../utils'
 import {inputComponents, selectComponents,} from '../utils/config'
 import UTabs from '@/components/tabs/index.vue'
 import UTabPane from '@/components/tabs/pane.vue'
@@ -523,6 +423,7 @@ import UFormItem from '@/components/form-item/index.vue'
 import USwitch from '@/components/switch/index.vue'
 import UButton from '@/components/button/index.vue'
 import UTree from '@/components/tree/index.vue'
+import StaticOptionEditor from './static-option-editor/index.vue'
 import {deepCopy} from "@/components/utils";
 
 const dateTimeFormat = {
@@ -536,6 +437,7 @@ const dateTimeFormat = {
 export default {
   components: {
     draggable,
+    StaticOptionEditor,
     UTabs,
     UTabPane,
     UInputNumber,
@@ -717,15 +619,17 @@ export default {
       })
     },
     addSelectItem() {
+      if (!this.activeData.options) {
+        this.$set(this.activeData, 'options', [])
+      }
       this.activeData.options.push({
         label: '',
         value: ''
       })
     },
-    /**
-     * 选项来源切换：切到 dataset 时补全 datasetOption 默认结构；切回 static 保留配置不删除
-     * @param {String} val 选项来源（static / dataset）
-     */
+    onStaticOptionsInput(list) {
+      this.$set(this.activeData, 'options', list || [])
+    },
     onOptionSourceChange(val) {
       this.$set(this.activeData, 'optionSource', val)
       if (val === 'dataset' && !this.activeData.datasetOption) {
@@ -734,14 +638,11 @@ export default {
           datasetName: '',
           labelField: '',
           valueField: '',
+          parentField: '',
           datasetParams: []
         })
       }
     },
-    /**
-     * 数据集选择变更：写入绑定信息并清空字段绑定与级联配置
-     * @param {String} val "数据源名/数据集名"
-     */
     onDatasetChange(val) {
       const [datasourceName, datasetName] = String(val || '').split('/')
       this.$set(this.activeData, 'datasetOption', {
@@ -749,29 +650,20 @@ export default {
         datasetName,
         labelField: '',
         valueField: '',
+        parentField: '',
         datasetParams: []
       })
     },
-    /**
-     * 添加一行级联参数绑定
-     */
     addParamBinding() {
       const opt = this.activeData.datasetOption
       if (!opt) return
       if (!opt.datasetParams) this.$set(opt, 'datasetParams', [])
       opt.datasetParams.push({ paramKey: '', parentField: '' })
     },
-    /**
-     * 判断将当前字段的级联父字段设为 candidate 后是否会形成循环依赖
-     * 依赖方向：字段 -> 其选项依赖的父字段；candidate 沿依赖链能回到当前字段（或自引用）即成环
-     * @param {String} candidate 候选父字段 vModel
-     * @return {Boolean} 成环返回 true
-     */
     isCycleParent(candidate) {
       const selfVModel = String(this.activeData.vModel || '')
       if (!selfVModel || !candidate) return false
       if (candidate === selfVModel) return true
-      // 收集画布中所有数据集来源字段的依赖边：字段 vModel -> 父字段 vModel 列表
       const edges = new Map()
       const walk = (list) => {
         for (const item of (list || [])) {
@@ -787,7 +679,6 @@ export default {
         }
       }
       walk(this.drawingList)
-      // 从 candidate 沿依赖边搜索，若能到达当前字段则 self->candidate 会闭合出环
       const visited = new Set()
       const stack = [candidate]
       while (stack.length) {
@@ -813,7 +704,6 @@ export default {
     },
     onDefaultValueInput(str) {
       if (this.activeData.tag === 'u-switch') {
-        // switch 默认值统一字符串存储
         this.$set(this.activeData, 'defaultValue', str)
       } else if (['true', 'false'].indexOf(str) > -1) {
         // 布尔
@@ -828,11 +718,7 @@ export default {
       }
     },
     onSwitchValueInput(val, name) {
-      if (['true', 'false'].indexOf(val) > -1) {
-        this.$set(this.activeData, name, JSON.parse(val))
-      } else {
-        this.$set(this.activeData, name, toSafeNumber(val))
-      }
+      this.$set(this.activeData, name, parseSwitchValue(val))
     },
     setTimeValue(val, type) {
       // const valueFormat = type === 'week' ? dateTimeFormat.date : val

@@ -15,7 +15,10 @@
  ******************************************************************************/
 package com.luck.report.core.definition.searchform;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * @author Jacky.gao
@@ -25,10 +28,9 @@ public class Option implements Serializable {
     private static final long serialVersionUID = 1L;
     private String label;
     private String value;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private List<Option> children;
 
-    /**
-     * 默认无参构造器
-     */
     public Option() {}
 
     public Option(String label, String value) {
@@ -50,5 +52,13 @@ public class Option implements Serializable {
 
     public void setValue(String value) {
         this.value = value;
+    }
+
+    public List<Option> getChildren() {
+        return children;
+    }
+
+    public void setChildren(List<Option> children) {
+        this.children = children;
     }
 }

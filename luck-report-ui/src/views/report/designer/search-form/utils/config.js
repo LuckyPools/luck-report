@@ -24,12 +24,6 @@ export const inputComponents = [
     labelWidth: null,
     style: { width: '100%' },
     clearable: true,
-    prepend: '',
-    append: '',
-    'prefixIcon': '',
-    'suffixIcon': '',
-    maxlength: null,
-    'showWordLimit': false,
     required: true,
     regList: [],
     changeTag: true,
@@ -39,16 +33,11 @@ export const inputComponents = [
     label: $t('searchForm.counter'),
     tag: 'u-input-number',
     tagIcon: 'number',
-    placeholder: '',
     defaultValue: undefined,
     span: 24,
     labelWidth: null,
     min: null,
     max: null,
-    step: undefined,
-    'stepStrictly': false,
-    precision: undefined,
-    'controlsPosition': '',
     required: true,
     regList: [],
     changeTag: true,
@@ -68,7 +57,6 @@ export const selectComponents = [
     style: { width: '100%' },
     clearable: true,
     required: true,
-    filterable: false,
     multiple: false,
     options: [{
       label: $t('searchForm.optionOne'),
@@ -90,9 +78,7 @@ export const selectComponents = [
     span: 24,
     labelWidth: null,
     style: {},
-    optionType: 'default',
     border: false,
-    size: 'medium',
     required: true,
     options: [{
       label: $t('searchForm.optionOne'),
@@ -110,14 +96,11 @@ export const selectComponents = [
     label: $t('searchForm.checkboxGroup'),
     tag: 'u-checkbox-group',
     tagIcon: 'checkbox',
-    // 默认值统一字符串存储，多选为逗号拼接格式，空为 null
     defaultValue: null,
     span: 24,
     labelWidth: null,
     style: {},
-    optionType: 'default',
     border: false,
-    size: 'medium',
     required: true,
     options: [{
       label: $t('searchForm.optionOne'),
@@ -140,10 +123,6 @@ export const selectComponents = [
     labelWidth: null,
     style: {},
     required: true,
-    // 'activeText': '',
-    // 'inactiveText': '',
-    'activeColor': null,
-    'inactiveColor': null,
     'activeValue': true,
     'inactiveValue': false,
     regList: [],
@@ -168,6 +147,32 @@ export const selectComponents = [
     regList: [],
     changeTag: true,
     document: '/component/date-picker'
+  },
+  {
+    label: $t('searchForm.treeSelect'),
+    tag: 'u-tree-select',
+    tagIcon: 'treeSelect',
+    placeholder: $t('searchForm.pleaseSelect'),
+    defaultValue: undefined,
+    span: 24,
+    labelWidth: null,
+    style: { width: '100%' },
+    clearable: true,
+    required: true,
+    multiple: false,
+    treeDefaultExpandAll: false,
+    options: [{
+      label: $t('searchForm.treeOptionRoot'),
+      value: 'hq',
+      children: [
+        { label: $t('searchForm.treeOptionChild1'), value: 'rd' },
+        { label: $t('searchForm.treeOptionChild2'), value: 'mkt' }
+      ]
+    }],
+    optionSource: 'static',
+    regList: [],
+    changeTag: true,
+    document: '/component/tree-select'
   },
 ]
 
@@ -194,8 +199,6 @@ export const layoutComponents = [
     span: 24,
     defaultValue: $t('searchForm.mainButton'),
     type: 'primary',
-    icon: 'icon-search',
-    size: 'medium',
     document: '/component/button'
   }
 ]
@@ -205,6 +208,7 @@ export const trigger = {
   'u-input': 'blur',
   'u-input-number': 'blur',
   'u-select': 'change',
+  'u-tree-select': 'change',
   'u-radio-group': 'change',
   'u-checkbox-group': 'change',
   'u-date-picker': 'change'

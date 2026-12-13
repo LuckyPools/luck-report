@@ -1,10 +1,10 @@
-import { exportDefault, isNumberStr, toSafeNumber, isMultiSelectComponent, splitToSafeArray } from './index'
+import { exportDefault, isNumberStr, toSafeNumber, isMultiSelectComponent, splitToSafeArray, parseSwitchValue } from './index'
 import { trigger } from './config'
 import { $t } from '@/locales'
 
 let confGlobal
 // 选项类组件：defaultValue 与选项 value 需同一转换规则
-const OPTION_VALUE_TAGS = ['u-select', 'u-radio-group', 'u-checkbox-group']
+const OPTION_VALUE_TAGS = ['u-select', 'u-tree-select', 'u-radio-group', 'u-checkbox-group']
 const inheritAttrs = {
   file: '',
   dialog: 'inheritAttrs: false,'
@@ -128,14 +128,7 @@ function buildData(conf, dataList) {
     // 多选：默认值为逗号拼接字符串，运行时还原为数组
     defaultValue = `${JSON.stringify(splitToSafeArray(conf.defaultValue))}`
   } else if (conf.tag === 'u-switch') {
-    // switch：字符串 "true"/"false" 生成布尔字面量
-    if (conf.defaultValue === 'true') {
-      defaultValue = 'true'
-    } else if (conf.defaultValue === 'false') {
-      defaultValue = 'false'
-    } else {
-      defaultValue = `${JSON.stringify(conf.defaultValue)}`
-    }
+    defaultValue = `${JSON.stringify(parseSwitchValue(conf.defaultValue))}`
   } else if (typeof (conf.defaultValue) === 'string') {
     if (conf.tag === 'u-input-number' && isNumberStr(conf.defaultValue)) {
       // 计数器需 type:'number'，字符串值会类型不匹配
@@ -169,7 +162,7 @@ function buildRules(conf, ruleList) {
       } else if (conf.tag === 'u-radio-group') {
         // radio value prop 默认 false 会被误判为非空，toSafeNumber 后可能为数字需归一化为字符串
         transform = 'transform: value => value === false ? undefined : (value == null ? value : String(value)),'
-      } else if (conf.tag === 'u-input' || conf.tag === 'u-select') {
+      } else if (conf.tag === 'u-input' || conf.tag === 'u-select' || conf.tag === 'u-tree-select') {
         transform = 'transform: value => value == null ? null : String(value),'
       }
 
@@ -189,10 +182,20 @@ function buildRules(conf, ruleList) {
   }
 }
 
+function normalizeTreeOptions(list) {
+  return (list || []).map(o => {
+    const item = { ...o, value: toSafeNumber(o.value) }
+    if (o.children && o.children.length) {
+      item.children = normalizeTreeOptions(o.children)
+    }
+    return item
+  })
+}
+
 function buildOptions(conf, optionsList) {
   if (conf.vModel === undefined) return
-  // 选项 value 过 toSafeNumber 与 defaultValue 类型对齐
-  const options = (conf.options || []).map(o => ({ ...o, value: toSafeNumber(o.value) }))
+  // 选项 value 与 defaultValue 类型对齐
+  const options = normalizeTreeOptions(conf.options || [])
   const str = `${conf.vModel}Options: ${JSON.stringify(options)},`
   optionsList.push(str)
 }

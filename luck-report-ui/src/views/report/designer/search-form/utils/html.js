@@ -1,4 +1,5 @@
 import { trigger } from './config'
+import { parseSwitchValue } from './index'
 
 let confGlobal
 let someSpanIsNot24
@@ -117,85 +118,76 @@ const layouts = {
 
 const tags = {
   'u-button': el => {
-    const {
-      tag
-    } = attrBuilder(el)
     const type = el.type ? `type="${el.type}"` : ''
-    const icon = el.icon ? `icon="${el.icon}"` : ''
-    const size = el.size ? `size="${el.size}"` : ''
     let child = buildElButtonChild(el)
 
     if (child) child = `\n${child}\n` // 换行
-    return `<${el.tag} ${type} ${icon} ${size}>${child}</${el.tag}>`
+    return `<${el.tag} ${type}>${child}</${el.tag}>`
   },
   'u-input': el => {
     const {
       vModel, clearable, placeholder, width
     } = attrBuilder(el)
-    const maxlength = el.maxlength ? `:maxlength="${el.maxlength}"` : ''
-    const showWordLimit = el['showWordLimit'] ? 'showWordLimit' : ''
-    const prefixIcon = el['prefixIcon'] ? `prefixIcon='${el['prefixIcon']}'` : ''
-    const suffixIcon = el['suffixIcon'] ? `suffixIcon='${el['suffixIcon']}'` : ''
     const type = el.type ? `type="${el.type}"` : ''
-    let child = buildElInputChild(el)
-
-    if (child) child = `\n${child}\n` // 换行
-    return `<${el.tag} ${vModel} ${type} ${placeholder} ${maxlength} ${showWordLimit} ${clearable} ${prefixIcon} ${suffixIcon} ${width}>${child}</${el.tag}>`
+    return `<${el.tag} ${vModel} ${type} ${placeholder} ${clearable} ${width}></${el.tag}>`
   },
   'u-input-number': el => {
-    const { vModel, placeholder } = attrBuilder(el)
-    const controlsPosition = el['controlsPosition'] ? `controlsPosition=${el['controlsPosition']}` : ''
+    const { vModel } = attrBuilder(el)
     const minNum = toFiniteNumber(el.min)
     const maxNum = toFiniteNumber(el.max)
     const min = minNum !== null ? `:min="${minNum}"` : ''
     const max = maxNum !== null ? `:max="${maxNum}"` : ''
-    const step = el.step ? `:step='${el.step}'` : ''
-    const stepStrictly = el['stepStrictly'] ? 'stepStrictly' : ''
-    const precision = el.precision ? `:precision='${el.precision}'` : ''
 
-    return `<${el.tag} ${vModel} ${placeholder} ${step} ${stepStrictly} ${precision} ${controlsPosition} ${min} ${max}></${el.tag}>`
+    return `<${el.tag} ${vModel} ${min} ${max}></${el.tag}>`
   },
   'u-select': el => {
     const {
       vModel, clearable, placeholder, width
     } = attrBuilder(el)
-    const filterable = el.filterable ? 'filterable' : ''
     const multiple = el.multiple ? 'multiple' : ''
-    // 数据集来源：级联刷新期间展示 loading
     const loading = el.optionSource === 'dataset' ? `:loading="!!dsLoading['${el.vModel}']"` : ''
     let child = buildElSelectChild(el)
 
     if (child) child = `\n${child}\n` // 换行
-    return `<${el.tag} ${vModel} ${placeholder} ${multiple} ${filterable} ${clearable} ${width} ${loading}>${child}</${el.tag}>`
+    return `<${el.tag} ${vModel} ${placeholder} ${multiple} ${clearable} ${width} ${loading}>${child}</${el.tag}>`
+  },
+  'u-tree-select': el => {
+    const {
+      vModel, clearable, placeholder, width
+    } = attrBuilder(el)
+    const multiple = el.multiple ? 'multiple' : ''
+    const treeDefaultExpandAll = el.treeDefaultExpandAll ? 'tree-default-expand-all' : ''
+    const hasOptions = (el.options && el.options.length) || el.optionSource === 'dataset'
+    const treeData = hasOptions ? `:tree-data="${el.vModel}Options"` : ''
+    const loading = el.optionSource === 'dataset' ? `:loading="!!dsLoading['${el.vModel}']"` : ''
+    return `<${el.tag} ${vModel} ${treeData} ${placeholder} ${multiple} ${clearable} ${treeDefaultExpandAll} ${width} ${loading}></${el.tag}>`
   },
   'u-radio-group': el => {
     const { vModel } = attrBuilder(el)
-    const size = `size="${el.size}"`
     let child = buildElRadioGroupChild(el)
 
     if (child) child = `\n${child}\n` // 换行
-    return `<${el.tag} ${vModel} ${size}>${child}</${el.tag}>`
+    return `<${el.tag} ${vModel}>${child}</${el.tag}>`
   },
   'u-checkbox-group': el => {
     const { vModel } = attrBuilder(el)
-    const size = `size="${el.size}"`
-    const min = el.min ? `:min="${el.min}"` : ''
-    const max = el.max ? `:max="${el.max}"` : ''
     let child = buildElCheckboxGroupChild(el)
 
     if (child) child = `\n${child}\n` // 换行
-    return `<${el.tag} ${vModel} ${min} ${max} ${size}>${child}</${el.tag}>`
+    return `<${el.tag} ${vModel}>${child}</${el.tag}>`
   },
   'u-switch': el => {
     const { vModel } = attrBuilder(el)
-    const activeText = el['activeText'] ? `activeText="${el['activeText']}"` : ''
-    const inactiveText = el['inactiveText'] ? `inactiveText="${el['inactiveText']}"` : ''
-    const activeColor = el['activeColor'] ? `activeColor="${el['activeColor']}"` : ''
-    const inactiveColor = el['inactiveColor'] ? `inactiveColor="${el['inactiveColor']}"` : ''
-    const activeValue = el['activeValue'] !== true ? `:activeValue='${JSON.stringify(el['activeValue'])}'` : ''
-    const inactiveValue = el['inactiveValue'] !== false ? `:inactiveValue='${JSON.stringify(el['inactiveValue'])}'` : ''
+    const active = el.activeValue == null || el.activeValue === ''
+      ? true
+      : parseSwitchValue(el.activeValue)
+    const inactive = el.inactiveValue == null || el.inactiveValue === ''
+      ? false
+      : parseSwitchValue(el.inactiveValue)
+    const activeValue = active !== true ? `:activeValue='${JSON.stringify(active)}'` : ''
+    const inactiveValue = inactive !== false ? `:inactiveValue='${JSON.stringify(inactive)}'` : ''
 
-    return `<${el.tag} ${vModel} ${activeText} ${inactiveText} ${activeColor} ${inactiveColor} ${activeValue} ${inactiveValue}></${el.tag}>`
+    return `<${el.tag} ${vModel} ${activeValue} ${inactiveValue}></${el.tag}>`
   },
   'u-cascader': el => {
     const {
@@ -204,24 +196,20 @@ const tags = {
     const options = el.options ? `:options="${el.vModel}Options"` : ''
     const props = el.props ? `:props="${el.vModel}Props"` : ''
     const showAllLevels = el['show-all-levels'] ? '' : ':show-all-levels="false"'
-    const filterable = el.filterable ? 'filterable' : ''
     const separator = el.separator === '/' ? '' : `separator="${el.separator}"`
 
-    return `<${el.tag} ${vModel} ${options} ${props} ${width} ${showAllLevels} ${placeholder} ${separator} ${filterable} ${clearable}></${el.tag}>`
+    return `<${el.tag} ${vModel} ${options} ${props} ${width} ${showAllLevels} ${placeholder} ${separator} ${clearable}></${el.tag}>`
   },
 
   'u-date-picker': el => {
     const {
       vModel, clearable, placeholder, width
     } = attrBuilder(el)
-    const startPlaceholder = el['start-placeholder'] ? `start-placeholder="${el['start-placeholder']}"` : ''
-    const endPlaceholder = el['end-placeholder'] ? `end-placeholder="${el['end-placeholder']}"` : ''
-    const rangeSeparator = el['range-separator'] ? `range-separator="${el['range-separator']}"` : ''
     const format = el.format ? `format="${el.format}"` : ''
     const valueFormat = el['valueFormat'] ? `valueFormat="${el['valueFormat']}"` : ''
     const type = el.type === 'date' ? '' : `type="${el.type}"`
 
-    return `<${el.tag} ${type} ${vModel} ${format} ${valueFormat} ${width} ${placeholder} ${startPlaceholder} ${endPlaceholder} ${rangeSeparator} ${clearable}></${el.tag}>`
+    return `<${el.tag} ${type} ${vModel} ${format} ${valueFormat} ${width} ${placeholder} ${clearable}></${el.tag}>`
   },
 
 
@@ -236,39 +224,21 @@ function attrBuilder(el) {
   }
 }
 
-/**
- * 将配置值转为有限数字；null/undefined/非法 → null（表示不限制）
- */
 function toFiniteNumber(val) {
   if (val === null || val === undefined || val === '') return null
   const num = typeof val === 'number' ? val : Number(val)
   return Number.isFinite(num) ? num : null
 }
 
-// u-buttin 子级
 function buildElButtonChild(conf) {
-  const children = []
-  if (conf.default) {
-    children.push(conf.default)
-  }
-  return children.join('\n')
-}
-
-// u-input innerHTML
-function buildElInputChild(conf) {
-  const children = []
-  if (conf.prepend) {
-    children.push(`<span slot="prepend">${conf.prepend}</span>`)
-  }
-  if (conf.append) {
-    children.push(`<span slot="append">${conf.append}</span>`)
-  }
-  return children.join('\n')
+  const text = conf.defaultValue != null && conf.defaultValue !== ''
+    ? conf.defaultValue
+    : conf.default
+  return text ? String(text) : ''
 }
 
 function buildElSelectChild(conf) {
   const children = []
-  // 数据集来源：初始 options 为空也生成渲染入口，供运行时注入选项
   if ((conf.options && conf.options.length) || conf.optionSource === 'dataset') {
     children.push(`<u-option v-for="(item, index) in ${conf.vModel}Options" :key="index" :label="item.label" :value="item.value" :disabled="item.disabled"></u-option>`)
   }
@@ -277,22 +247,18 @@ function buildElSelectChild(conf) {
 
 function buildElRadioGroupChild(conf) {
   const children = []
-  // 数据集来源：初始 options 为空也生成渲染入口，供运行时注入选项
   if ((conf.options && conf.options.length) || conf.optionSource === 'dataset') {
-    const tag = conf.optionType === 'button' ? 'u-radio-button' : 'u-radio'
     const border = conf.border ? 'border' : ''
-    children.push(`<${tag} v-for="(item, index) in ${conf.vModel}Options" :key="index" :label="item.value" :disabled="item.disabled" ${border}>{{item.label}}</${tag}>`)
+    children.push(`<u-radio v-for="(item, index) in ${conf.vModel}Options" :key="index" :label="item.value" :disabled="item.disabled" ${border}>{{item.label}}</u-radio>`)
   }
   return children.join('\n')
 }
 
 function buildElCheckboxGroupChild(conf) {
   const children = []
-  // 数据集来源：初始 options 为空也生成渲染入口，供运行时注入选项
   if ((conf.options && conf.options.length) || conf.optionSource === 'dataset') {
-    const tag = conf.optionType === 'button' ? 'u-checkbox-button' : 'u-checkbox'
     const border = conf.border ? 'border' : ''
-    children.push(`<${tag} v-for="(item, index) in ${conf.vModel}Options" :key="index" :label="item.value" :disabled="item.disabled" ${border}>{{item.label}}</${tag}>`)
+    children.push(`<u-checkbox v-for="(item, index) in ${conf.vModel}Options" :key="index" :label="item.value" :disabled="item.disabled" ${border}>{{item.label}}</u-checkbox>`)
   }
   return children.join('\n')
 }

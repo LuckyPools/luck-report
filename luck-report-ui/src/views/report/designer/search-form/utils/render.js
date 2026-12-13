@@ -1,4 +1,4 @@
-import { makeMap, toSafeNumber, isMultiSelectComponent, splitToSafeArray } from './index'
+import { makeMap, toSafeNumber, isMultiSelectComponent, splitToSafeArray, parseSwitchValue } from './index'
 
 import UCheckbox from "@/components/checkbox/index.vue";
 import UCheckboxGroup from "@/components/checkbox-group/index.vue";
@@ -17,6 +17,7 @@ import URow from "@/components/row/index.vue";
 import UCol from "@/components/col/index.vue";
 import UDatePicker from "@/components/date-picker/index.vue";
 import UTree from "@/components/tree/index.vue";
+import UTreeSelect from "@/components/tree-select/index.vue";
 import UTabs from "@/components/tabs/index.vue";
 import UTabPane from "@/components/tabs/pane.vue";
 
@@ -37,7 +38,7 @@ const isAttr = makeMap(
   + 'target,title,type,usemap,value,width,wrap'
 )
 
-const OPTION_VALUE_TAGS = ['u-select', 'u-radio-group', 'u-checkbox-group']
+const OPTION_VALUE_TAGS = ['u-select', 'u-tree-select', 'u-radio-group', 'u-checkbox-group']
 
 function vModel(self, dataObject, conf) {
   let defaultValue = conf.defaultValue
@@ -45,12 +46,7 @@ function vModel(self, dataObject, conf) {
     // 逗号拼接字符串还原为数组供回显
     defaultValue = splitToSafeArray(defaultValue)
   } else if (conf.tag === 'u-switch') {
-    // 字符串 "true"/"false" 还原为布尔值
-    if (defaultValue === 'true') {
-      defaultValue = true
-    } else if (defaultValue === 'false') {
-      defaultValue = false
-    }
+    defaultValue = parseSwitchValue(defaultValue)
   } else if (OPTION_VALUE_TAGS.indexOf(conf.tag) > -1) {
     // 过 toSafeNumber 与选项 value 类型对齐
     defaultValue = toSafeNumber(defaultValue)
@@ -67,14 +63,6 @@ const componentChild = {
     defaultValue(h, conf, key) {
       return conf[key]
     },
-  },
-  'u-input': {
-    prepend(h, conf, key) {
-      return <template slot="prepend">{conf[key]}</template>
-    },
-    append(h, conf, key) {
-      return <template slot="append">{conf[key]}</template>
-    }
   },
   'u-select': {
     options(h, conf, key) {
@@ -94,8 +82,7 @@ const componentChild = {
       if (conf.options && Array.isArray(conf.options)) {
         const forceDisabled = conf.optionSource === 'dataset'
         conf.options.forEach(item => {
-          if (conf.optionType === 'button') list.push(<u-radio-button label={toSafeNumber(item.value)} size={conf.size} disabled={forceDisabled || item.disabled}>{item.label}</u-radio-button>)
-          else list.push(<u-radio label={toSafeNumber(item.value)} border={conf.border} size={conf.size} disabled={forceDisabled || item.disabled}>{item.label}</u-radio>)
+          list.push(<u-radio label={toSafeNumber(item.value)} border={conf.border} disabled={forceDisabled || item.disabled}>{item.label}</u-radio>)
         })
       }
       return list
@@ -107,11 +94,7 @@ const componentChild = {
       if (conf.options && Array.isArray(conf.options)) {
         const forceDisabled = conf.optionSource === 'dataset'
         conf.options.forEach(item => {
-          if (conf.optionType === 'button') {
-            list.push(<u-checkbox-button label={toSafeNumber(item.value)} size={conf.size} disabled={forceDisabled || item.disabled}>{item.label}</u-checkbox-button>)
-          } else {
-            list.push(<u-checkbox label={toSafeNumber(item.value)} border={conf.border} size={conf.size} disabled={forceDisabled || item.disabled}>{item.label}</u-checkbox>)
-          }
+          list.push(<u-checkbox label={toSafeNumber(item.value)} border={conf.border} disabled={forceDisabled || item.disabled}>{item.label}</u-checkbox>)
         })
       }
       return list
@@ -124,6 +107,7 @@ export default {
     UTabPane,
     UTabs,
     UTree,
+    UTreeSelect,
     UDatePicker,
     UCol,
     URow,
@@ -170,6 +154,10 @@ export default {
         if (val !== null && val !== undefined && val !== '' && Number.isFinite(num)) {
           dataObject.props[key] = num
         }
+      } else if (confClone.tag === 'u-tree-select' && key === 'options') {
+        dataObject.props.treeData = val
+      } else if (confClone.tag === 'u-switch' && (key === 'activeValue' || key === 'inactiveValue')) {
+        dataObject.props[key] = parseSwitchValue(val)
       } else if (dataObject[key]) {
         dataObject[key] = val
       } else if (!isAttr(key)) {

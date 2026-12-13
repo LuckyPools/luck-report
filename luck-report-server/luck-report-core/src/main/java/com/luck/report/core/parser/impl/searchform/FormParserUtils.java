@@ -19,6 +19,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.luck.report.core.definition.searchform.DatasetOption;
 import com.luck.report.core.definition.searchform.DatasetParam;
+import com.luck.report.core.definition.searchform.Option;
 import com.luck.report.core.definition.searchform.component.Component;
 import org.dom4j.Element;
 import org.springframework.beans.BeansException;
@@ -193,6 +194,7 @@ public class FormParserUtils implements ApplicationContextAware {
         ds.setDatasetName(parseStringAttribute(dsElement.attributeValue("datasetName")));
         ds.setLabelField(parseStringAttribute(dsElement.attributeValue("labelField")));
         ds.setValueField(parseStringAttribute(dsElement.attributeValue("valueField")));
+        ds.setParentField(parseStringAttribute(dsElement.attributeValue("parentField")));
 
         List<DatasetParam> params = new ArrayList<>();
         for (Object obj : dsElement.elements("datasetParam")) {
@@ -207,6 +209,32 @@ public class FormParserUtils implements ApplicationContextAware {
         }
         ds.setDatasetParams(params);
         return ds;
+    }
+
+    public static List<Option> parseOptions(Element element) {
+        List<Option> options = new ArrayList<Option>();
+        for (Object obj : element.elements()) {
+            if (obj == null || !(obj instanceof Element)) {
+                continue;
+            }
+            Element ele = (Element) obj;
+            if (!ele.getName().equals("option")) {
+                continue;
+            }
+            options.add(parseOption(ele));
+        }
+        return options;
+    }
+
+    private static Option parseOption(Element ele) {
+        Option option = new Option();
+        option.setLabel(parseStringAttribute(ele.attributeValue("label")));
+        option.setValue(parseStringAttribute(ele.attributeValue("value")));
+        List<Option> children = parseOptions(ele);
+        if (!children.isEmpty()) {
+            option.setChildren(children);
+        }
+        return option;
     }
 
     @Override

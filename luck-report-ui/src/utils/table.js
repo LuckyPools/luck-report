@@ -895,7 +895,7 @@ export function objToXml(obj, indent = 0, defaultTag = null) {
     let childrenContent = '';
     for (const key of specialArrays) {
         if (obj[key] && Array.isArray(obj[key])) {
-            const childDefaultTag = key === 'options' ? 'option' : null;
+            const childDefaultTag = (key === 'options' || key === 'children') ? 'option' : null;
             for (const child of obj[key]) {
                 childrenContent += objToXml(child, indent + 1, childDefaultTag);
             }
@@ -913,12 +913,6 @@ export function objToXml(obj, indent = 0, defaultTag = null) {
     }
 }
 
-/**
- * 将 datasetOption 对象序列化为 <datasetOption> 子标签
- * @param {Object} ds 数据集选项配置
- * @param {Number} indent 缩进层级
- * @return {String} XML 字符串
- */
 function buildDatasetOptionXml(ds, indent) {
     const indentStr = '    '.repeat(indent);
     let attrs = '';
@@ -926,6 +920,7 @@ function buildDatasetOptionXml(ds, indent) {
     if (ds.datasetName != null) attrs += ` datasetName="${encode(String(ds.datasetName))}"`;
     if (ds.labelField != null) attrs += ` labelField="${encode(String(ds.labelField))}"`;
     if (ds.valueField != null) attrs += ` valueField="${encode(String(ds.valueField))}"`;
+    if (ds.parentField != null && ds.parentField !== '') attrs += ` parentField="${encode(String(ds.parentField))}"`;
 
     const bindings = ds.datasetParams || [];
     if (bindings.length === 0) {

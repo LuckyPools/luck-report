@@ -37,8 +37,11 @@ import java.sql.DriverManager;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 查询表单选项服务：按报表文件 + 数据集引用执行数据集，返回 label/value 选项
@@ -120,6 +123,9 @@ public class SearchFormOptionService implements ApplicationContextAware {
         }
         Map<String, Object> parameters = ref.getParameters() == null ? new HashMap<>() : ref.getParameters();
         List<?> data = executeDataset(dsDef, datasetDef, parameters);
+        if (!isBlank(ref.getParentField())) {
+            return buildTreeOptions(data, ref.getLabelField(), ref.getValueField(), ref.getParentField());
+        }
         return mapToOptions(data, ref.getLabelField(), ref.getValueField());
     }
 
@@ -236,6 +242,73 @@ public class SearchFormOptionService implements ApplicationContextAware {
             list.add(new Option(label == null ? String.valueOf(value) : String.valueOf(label), String.valueOf(value)));
         }
         return list;
+    }
+
+    private List<Option> buildTreeOptions(List<?> data, String labelField,
+                                          String valueField, String parentField) {
+        List<Option> list = new ArrayList<>();
+        if (data == null) {
+            return list;
+        }
+        Map<String, Option> index = new LinkedHashMap<>();
+        Map<Option, String> parentValues = new LinkedHashMap<>();
+        for (Object row : data) {
+            if (!(row instanceof Map)) {
+                continue;
+            }
+            Map<?, ?> map = (Map<?, ?>) row;
+            Object value = valueField == null ? null : map.get(valueField);
+            if (value == null) {
+                continue;
+            }
+            Object label = labelField == null ? null : map.get(labelField);
+            Option option = new Option(
+                    label == null ? String.valueOf(value) : String.valueOf(label),
+                    String.valueOf(value));
+            list.add(option);
+            index.putIfAbsent(String.valueOf(value), option);
+            Object parentValue = map.get(parentField);
+            parentValues.put(option, parentValue == null ? null : String.valueOf(parentValue));
+        }
+        List<Option> roots = new ArrayList<>();
+        for (Option option : list) {
+            String parentValue = parentValues.get(option);
+            if (parentValue == null) {
+                roots.add(option);
+                continue;
+            }
+            Option parent = index.get(parentValue);
+            if (parent == null) {
+                roots.add(option);
+            } else if (isInCycle(option, parentValue, index, parentValues)) {
+                logger.warn("查询表单选项树出现循环引用，节点 [{}] 按根节点输出", option.getValue());
+                roots.add(option);
+            } else {
+                if (parent.getChildren() == null) {
+                    parent.setChildren(new ArrayList<>());
+                }
+                parent.getChildren().add(option);
+            }
+        }
+        return roots;
+    }
+
+    private boolean isInCycle(Option option, String startParentValue,
+                              Map<String, Option> index,
+                              Map<Option, String> parentValues) {
+        Set<String> visited = new HashSet<>();
+        String current = startParentValue;
+        while (current != null) {
+            if (String.valueOf(option.getValue()).equals(current)) {
+                return true;
+            }
+            if (!visited.add(current)) {
+                return false;
+            }
+            Option parentNode = index.get(current);
+            current = parentNode == null ? null : parentValues.get(parentNode);
+        }
+        return false;
     }
 
     /**

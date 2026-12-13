@@ -52,6 +52,7 @@ import UCol from "@/components/col/index.vue";
 import UDatePicker from "@/components/date-picker/index.vue";
 import UTree from "@/components/tree/index.vue";
 import UTreeNode from "@/components/tree/tree-node.vue";
+import UTreeSelect from "@/components/tree-select/index.vue";
 import UTabs from "@/components/tabs/index.vue";
 import UTabPane from "@/components/tabs/pane.vue";
 import UButtonGroup from "@/components/button-group/index.vue";
@@ -115,6 +116,7 @@ export function renderTemplateToComponent(componentStr, mountNode) {
       UDatePicker,
       UTree,
       UTreeNode,
+      UTreeSelect,
       UTabs,
       UTabPane,
       UButtonGroup,

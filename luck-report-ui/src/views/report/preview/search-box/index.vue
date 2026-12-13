@@ -128,24 +128,27 @@ export default {
       const initialValues = {};
       this.collectInitialValues(config.fields, initialValues);
 
-      // 按数据集 key 去重请求：同 key 只发一次
       const reqMap = new Map();
       for (const el of datasetFields) {
         const opt = el.datasetOption;
-        const key = `${opt.datasourceName}/${opt.datasetName}`;
+        const parentField = opt.parentField || '';
+        const key = `${opt.datasourceName}/${opt.datasetName}|${parentField}`;
         if (!reqMap.has(key)) {
           reqMap.set(key, {
             datasourceName: opt.datasourceName,
             datasetName: opt.datasetName,
             labelField: opt.labelField,
             valueField: opt.valueField,
-            parameters: this.buildParameters(el, initialValues)
+            parentField: parentField || undefined,
+            parameters: this.buildParameters(el, initialValues),
+            __respKey: `${opt.datasourceName}/${opt.datasetName}`
           });
         }
       }
 
       let vo = null;
-      vo = await loadSearchFormOptions(this.reportPath, this.mode, [...reqMap.values()]);
+      const payload = [...reqMap.values()].map(({ __respKey, ...rest }) => rest);
+      vo = await loadSearchFormOptions(this.reportPath, this.mode, payload);
       for (const el of datasetFields) {
         const opt = el.datasetOption;
         const key = `${opt.datasourceName}/${opt.datasetName}`;
@@ -155,13 +158,14 @@ export default {
         el.options = this.normalizeOptionValues(vo && vo.options && vo.options[key]);
       }
     },
-    /**
-     * 规范化数据集选项值：value 过 toSafeNumber，与设计器默认值转换规则一致，保证严格相等匹配
-     * @param {Array} options 后端返回的选项列表，可为空
-     * @return {Array} 规范化后的选项列表，入参为空时返回空数组
-     */
     normalizeOptionValues(options) {
-      return (options || []).map(opt => ({...opt, value: toSafeNumber(opt.value)}));
+      return (options || []).map(opt => {
+        const item = { ...opt, value: toSafeNumber(opt.value) };
+        if (opt.children && opt.children.length) {
+          item.children = this.normalizeOptionValues(opt.children);
+        }
+        return item;
+      });
     },
     /**
      * 级联字段值变化：防抖后刷新依赖该字段的数据集选项
@@ -238,6 +242,7 @@ export default {
           datasetName: opt.datasetName,
           labelField: opt.labelField,
           valueField: opt.valueField,
+          parentField: opt.parentField || undefined,
           parameters: this.buildParameters(el, formData)
         }]);
         if (vo && vo.errors && vo.errors[key]) {

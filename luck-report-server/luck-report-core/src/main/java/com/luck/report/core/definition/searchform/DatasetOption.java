@@ -12,20 +12,13 @@ import java.util.List;
 public class DatasetOption implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    /** 数据源名（报表内唯一） */
     private String datasourceName;
-    /** 数据集名（数据源内唯一） */
     private String datasetName;
-    /** 标签字段：渲染为选项文字 */
     private String labelField;
-    /** 值字段：提交到查询参数 */
     private String valueField;
-    /** 级联参数绑定（可选）：把其它查询字段的当前值作为数据集查询参数 */
+    private String parentField;
     private List<DatasetParam> datasetParams;
 
-    /**
-     * 默认无参构造器
-     */
     public DatasetOption() {}
 
     public String getDatasourceName() {
@@ -58,6 +51,14 @@ public class DatasetOption implements Serializable {
 
     public void setValueField(String valueField) {
         this.valueField = valueField;
+    }
+
+    public String getParentField() {
+        return parentField;
+    }
+
+    public void setParentField(String parentField) {
+        this.parentField = parentField;
     }
 
     public List<DatasetParam> getDatasetParams() {

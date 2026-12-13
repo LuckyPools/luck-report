@@ -43,6 +43,11 @@ public class FormParserConfiguration {
     }
 
     @Bean
+    public TreeSelectParser treeSelectParser() {
+        return new TreeSelectParser();
+    }
+
+    @Bean
     public CheckboxGroupParser checkboxGroupParser() {
         return new CheckboxGroupParser();
     }

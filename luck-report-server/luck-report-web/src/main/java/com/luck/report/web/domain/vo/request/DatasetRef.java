@@ -4,19 +4,11 @@ import java.util.Map;
 
 public  class DatasetRef {
 
-    /** 数据源名 */
     private String datasourceName;
-
-    /** 数据集名 */
     private String datasetName;
-
-    /** 标签字段：渲染为选项文字 */
     private String labelField;
-
-    /** 值字段：提交到查询参数 */
     private String valueField;
-
-    /** 级联参数（数据集参数名 -> 当前值；多选数组值由前端拼接为字符串），可为空 */
+    private String parentField;
     private Map<String, Object> parameters;
 
     public String getDatasourceName() {
@@ -49,6 +41,14 @@ public  class DatasetRef {
 
     public void setValueField(String valueField) {
         this.valueField = valueField;
+    }
+
+    public String getParentField() {
+        return parentField;
+    }
+
+    public void setParentField(String parentField) {
+        this.parentField = parentField;
     }
 
     public Map<String, Object> getParameters() {

@@ -445,13 +445,24 @@ export function toSafeNumber(str) {
   return num
 }
 
+export function parseSwitchValue(val) {
+  if (val === undefined || val === null || val === '') return val
+  if (typeof val === 'boolean' || typeof val === 'number') return val
+  const str = String(val)
+  if (str === 'true') return true
+  if (str === 'false') return false
+  return toSafeNumber(str)
+}
+
 /**
  * 方法说明：判断是否多选选项组件（checkbox-group 或开启 multiple 的 select）
  * @param {Object} conf 组件配置对象，不可为空
  * @return {Boolean} 是多选组件返回 true
  */
 export function isMultiSelectComponent(conf) {
-  return conf.tag === 'u-checkbox-group' || (conf.tag === 'u-select' && !!conf.multiple)
+  return conf.tag === 'u-checkbox-group'
+    || (conf.tag === 'u-select' && !!conf.multiple)
+    || (conf.tag === 'u-tree-select' && !!conf.multiple)
 }
 
 /**

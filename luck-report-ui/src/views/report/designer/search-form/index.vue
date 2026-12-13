@@ -147,7 +147,7 @@ import UCol from '@/components/col/index.vue'
 
 import render from './utils/render'
 import { inputComponents, selectComponents, layoutComponents, formConf } from './utils/config'
-import { beautifierConf, titleCase } from './utils'
+import { beautifierConf, titleCase, parseSwitchValue } from './utils'
 import { makeUpHtml, vueTemplate, vueScript, cssStyle } from './utils/html'
 import { makeUpJs } from './utils/js'
 import { makeUpCss } from './utils/css'
@@ -227,7 +227,9 @@ export default {
           const { fields, ...rest } = val;
           this.formConf = deepCopy(rest);
           this.drawingList = deepCopy(fields)
+          this.stripObsoleteFieldProps(this.drawingList)
           this.hydrateInputNumberMinMax(this.drawingList)
+          this.hydrateSwitchValues(this.drawingList)
           this.syncComponentCounters()
         }
       },
@@ -260,16 +262,12 @@ export default {
         this.activeId = this.idGlobal
       }
     },
-    /**
-     * 方法说明：同步组件计数器，扫描画布（含行容器子组件）取现有最大 formId 与 fieldN 字段编号，保证后续新增不与已有组件冲突
-     */
     syncComponentCounters() {
       let maxFormId = 0
       let maxFieldId = 0
       const walk = (list) => {
         for (const item of (list || [])) {
           if (item.formId !== undefined) {
-            // formId 从后端 XML 载入时为字符串，统一转数字比较
             maxFormId = Math.max(maxFormId, Number(item.formId) || 0)
           }
           const match = /^field(\d+)$/.exec(String(item.vModel || ''))
@@ -282,13 +280,31 @@ export default {
         }
       }
       walk(this.drawingList)
-      // 仅增不减：会话内已发号的不回收，避免删除组件后编号回退引发引用混乱
       this.idGlobal = Math.max(this.idGlobal, maxFormId)
       this.fieldIdGlobal = Math.max(this.fieldIdGlobal, maxFieldId)
     },
-    /**
-     * 老报表可能缺少 min/max；补 null 表示不限制，便于右侧面板回显
-     */
+    stripObsoleteFieldProps(list) {
+      const obsoleteKeys = [
+        'prepend', 'append', 'prefixIcon', 'suffixIcon',
+        'maxlength', 'showWordLimit', 'controlsPosition',
+        'stepStrictly', 'precision', 'filterable',
+        'activeColor', 'inactiveColor', 'activeText', 'inactiveText',
+        'optionType', 'icon', 'showTip', 'size'
+      ]
+      const walk = (items) => {
+        for (const el of (items || [])) {
+          obsoleteKeys.forEach((key) => {
+            if (Object.prototype.hasOwnProperty.call(el, key)) {
+              this.$delete(el, key)
+            }
+          })
+          if (Array.isArray(el.children)) {
+            walk(el.children)
+          }
+        }
+      }
+      walk(list)
+    },
     hydrateInputNumberMinMax(list) {
       const walk = (items) => {
         for (const el of (items || [])) {
@@ -303,12 +319,26 @@ export default {
       }
       walk(list)
     },
+    hydrateSwitchValues(list) {
+      const walk = (items) => {
+        for (const el of (items || [])) {
+          if (el.tag === 'u-switch') {
+            if (el.activeValue !== undefined) el.activeValue = parseSwitchValue(el.activeValue)
+            if (el.inactiveValue !== undefined) el.inactiveValue = parseSwitchValue(el.inactiveValue)
+            if (el.defaultValue !== undefined && el.defaultValue !== null) {
+              el.defaultValue = parseSwitchValue(el.defaultValue)
+            }
+          }
+          if (Array.isArray(el.children)) {
+            walk(el.children)
+          }
+        }
+      }
+      walk(list)
+    },
     isFiniteNumber(v) {
       return typeof v === 'number' && Number.isFinite(v)
     },
-    /**
-     * 校验数字输入 min/max：两者均为有限数字时要求 min ≤ max
-     */
     validateFormFields() {
       const walk = (list) => {
         for (const el of (list || [])) {

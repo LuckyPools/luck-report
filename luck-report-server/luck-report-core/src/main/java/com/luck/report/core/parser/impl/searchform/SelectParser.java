@@ -1,11 +1,7 @@
 package com.luck.report.core.parser.impl.searchform;
 
-import com.luck.report.core.definition.searchform.Option;
 import com.luck.report.core.definition.searchform.component.SelectComponent;
 import org.dom4j.Element;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SelectParser implements FormParser<SelectComponent> {
     @Override
@@ -19,7 +15,6 @@ public class SelectParser implements FormParser<SelectComponent> {
 
         select.setMultiple(FormParserUtils.parseBooleanAttribute(element.attributeValue("multiple")));
         select.setClearable(FormParserUtils.parseBooleanAttribute(element.attributeValue("clearable")));
-        select.setFilterable(FormParserUtils.parseBooleanAttribute(element.attributeValue("filterable")));
 
         select.setSpan(FormParserUtils.parseIntAttribute(element.attributeValue("span")));
         select.setLabelWidth(FormParserUtils.parseStringAttribute(element.attributeValue("labelWidth")));
@@ -36,22 +31,7 @@ public class SelectParser implements FormParser<SelectComponent> {
         select.setLayout(FormParserUtils.parseStringAttribute(element.attributeValue("layout")));
         select.setOptionSource(FormParserUtils.parseStringAttribute(element.attributeValue("optionSource")));
         select.setDatasetOption(FormParserUtils.parseDatasetOption(element));
-
-        List<Option> options = new ArrayList<Option>();
-        for (Object obj : element.elements()) {
-            if (obj == null || !(obj instanceof Element)) {
-                continue;
-            }
-            Element ele = (Element) obj;
-            if (!ele.getName().equals("option")) {
-                continue;
-            }
-            Option option = new Option();
-            options.add(option);
-            option.setLabel(FormParserUtils.parseStringAttribute(ele.attributeValue("label")));
-            option.setValue(FormParserUtils.parseStringAttribute(ele.attributeValue("value")));
-        }
-        select.setOptions(options);
+        select.setOptions(FormParserUtils.parseOptions(element));
 
         return select;
     }
