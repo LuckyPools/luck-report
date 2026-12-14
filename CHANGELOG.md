@@ -19,3 +19,10 @@
 # 1.0.2\(2026-07-29)
 *  新增 `luck-report-redis`，实现 redis 缓存功能
 *  调整 `ReportCache`、`ReportCacheKeyResolver` 类路径
+
+# 1.0.3\(2026-12-14)
+*  新增静态数据源及静态数据集，支持 Excel 转 JSON、指定 Sheet 解析
+*  新增表格冻结功能、树选择组件
+*  图片、套打图支持录入 base64
+*  替换 iText5，修复 Spring Boot 3+ 相关兼容问题
+*  修复同会话预览多报表时图表缓存互相覆盖、调色板 hex 回显异常等问题

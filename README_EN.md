@@ -1,7 +1,7 @@
 <p align="center">
 	<img alt="Luck-Report" src="https://www.tinyluck.cn:8088/assets/image/luck-report-v1/git/header-01.png" width="64">
 </p>
-<h1 align="center" style="margin: 20px 0; font-weight: bold;">Luck-Report V1.0.2</h1>
+<h1 align="center" style="margin: 20px 0; font-weight: bold;">Luck-Report V1.0.3</h1>
 <h4 align="center">High-performance Java reporting engine based on Spring</h4>
 <p align="center">
 	<a href="https://gitee.com/LuckyPools/luck-report/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green.svg"></a>
