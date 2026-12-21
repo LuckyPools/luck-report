@@ -9,7 +9,21 @@
     <div class="dialog-content">
       <u-form ref="form" :model="formData" :rules="rules" :label-width="120">
         <u-form-item :label="$t('dialog.sqlParam.name')" prop="name">
-          <u-input v-model="formData.name" :placeholder="$t('dialog.sqlParam.namePlaceholder')" />
+          <u-select
+              ref="nameSelect"
+              v-model="formData.name"
+              filterable
+              allow-create
+              clearable
+              :placeholder="$t('dialog.sqlParam.namePlaceholder')"
+          >
+            <u-option
+                v-for="name in nameSuggestions"
+                :key="name"
+                :value="name"
+                :label="name"
+            />
+          </u-select>
         </u-form-item>
 
         <u-form-item :label="$t('dialog.sqlParam.datatype')" prop="type">
@@ -47,6 +61,7 @@ import UButton from "@/components/button/index.vue";
 import UInput from "@/components/input/index.vue";
 import UForm from '@/components/form/index.vue';
 import UFormItem from '@/components/form-item/index.vue';
+import { mapGetters } from 'vuex';
 import {showAlert} from "@/utils/comnon";
 
 export default {
@@ -101,6 +116,10 @@ export default {
     };
   },
   computed: {
+    ...mapGetters('report', ['getContext']),
+    context() {
+      return this.getContext;
+    },
     typeOptions() {
       return [
         { value: 'String', label: 'String' },
@@ -110,6 +129,14 @@ export default {
         { value: 'Date', label: 'Date' },
         { value: 'List', label: 'List' }
       ];
+    },
+    nameSuggestions() {
+      const searchForm = this.context && this.context.reportDef && this.context.reportDef.searchForm;
+      const fields = searchForm && searchForm.fields;
+      if (!Array.isArray(fields) || !fields.length) {
+        return [];
+      }
+      return this.collectSearchFormVModels(fields);
     }
   },
   watch: {
@@ -121,17 +148,32 @@ export default {
     }
   },
   methods: {
+    collectSearchFormVModels(fields) {
+      const result = [];
+      const seen = new Set();
+      const walk = (list) => {
+        if (!Array.isArray(list)) return;
+        for (const item of list) {
+          if (!item || typeof item !== 'object') continue;
+          if (Array.isArray(item.children) && item.children.length) {
+            walk(item.children);
+          }
+          const name = typeof item.vModel === 'string' ? item.vModel.trim() : '';
+          if (!name || seen.has(name)) continue;
+          seen.add(name);
+          result.push(name);
+        }
+      };
+      walk(fields);
+      return result;
+    },
 
-    initData(){
+    initData() {
       this.formData.name = this.editData?.name || '';
-      this.formData.type = this.editData?.type || '';
+      this.formData.type = this.editData?.type || 'String';
       this.formData.defaultValue = this.editData?.defaultValue || '';
     },
 
-    /**
-     * 校验表单
-     * @returns {Promise<boolean>} 校验结果
-     */
     validateForm() {
       return new Promise((resolve) => {
         this.$refs.form.validate((valid) => {
@@ -140,43 +182,40 @@ export default {
       });
     },
 
-    /**
-     * 重置表单数据
-     */
     resetFormData() {
       this.$refs.form && this.$refs.form.resetFields();
     },
 
-    /**
-     * 关闭弹窗
-     */
     handleClose() {
       this.$emit('update:visible', false);
     },
 
-    /**
-     * 保存数据
-     * 先校验重名，通过后再关闭弹窗
-     */
     async handleSave() {
+      if (this.$refs.nameSelect && this.$refs.nameSelect.commitAllowCreate) {
+        this.$refs.nameSelect.commitAllowCreate();
+      }
+
       const valid = await this.validateForm();
       if (!valid) {
         return;
       }
 
-      const name = this.formData.name;
+      const name = String(this.formData.name || '').trim();
+      if (!name) {
+        showAlert(this.$t('dialog.sqlParam.nameTip'));
+        return;
+      }
+
       const isNameChanged = this.editIndex === -1 || this.parameters[this.editIndex]?.name !== name;
       if (isNameChanged && this.parameters.some(param => param.name === name)) {
         showAlert(this.$t('dialog.sqlParam.nameExists'));
         return;
       }
 
+      this.formData.name = name;
       this.$emit('save', name, this.formData.type, this.formData.defaultValue);
       this.$emit('update:visible', false);
     }
   }
 };
 </script>
-
-<style scoped>
-</style>

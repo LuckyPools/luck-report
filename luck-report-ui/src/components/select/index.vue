@@ -187,6 +187,11 @@ export default {
       type: Boolean,
       default: false
     },
+    // 允许创建选项外的值（需配合 filterable）
+    allowCreate: {
+      type: Boolean,
+      default: false
+    },
     // 搜索的自定义回调
     filterMethod: {
       required: false,
@@ -458,22 +463,63 @@ export default {
       }
       this.$emit("focus", _e);
     },
+    /** 提交当前输入为选中值（allowCreate） */
+    commitAllowCreate(typed) {
+      if (!this.allowCreate || this.multiple) return false;
+      let value = typeof typed === "string" ? typed.trim() : "";
+      if (!value) {
+        const inputEl = this.$el && this.$el.querySelector(".u-select-inner-input");
+        value = String((inputEl && inputEl.value) || this.currentLabel || "").trim();
+      }
+      if (!value) return false;
+
+      const matched = this.options.find(
+        d => String(d.value) === value || String(d.label) === value
+      );
+      if (matched) {
+        this.handleChoose(matched);
+        return true;
+      }
+
+      this.currentValue = value;
+      this.currentLabel = value;
+      this.currentPlaceholder = "";
+      this.options.forEach(d => (d.selected = false));
+      this.$emit("input", value);
+      this.$emit("change", value);
+      return true;
+    },
+
     /**
-     * @description 输入空触发blur事件
+     * @description 输入框触发blur事件
      */
     handleInputBlur(_e) {
-      if (this.filterable) {
+      const typed = this.filterable
+        ? String((_e && _e.target && _e.target.value) || "").trim()
+        : "";
+      const valueAtBlur = this.currentValue;
+
+      if (this.filterable && !this.allowCreate) {
         this.currentLabel = this.currentPlaceholder;
         this.currentPlaceholder = "";
       }
 
       this.$emit("blur", _e);
 
+      // 延迟处理，避免与选项 click 抢序
       setTimeout(() => {
         if (this.visible) return;
-        // if (this.filterable && _e.target.value) {
-        //   _e.target.value = "";
-        // }
+
+        if (this.filterable && this.allowCreate) {
+          if (this.currentValue !== valueAtBlur) {
+            this.currentPlaceholder = "";
+          } else if (typed) {
+            this.commitAllowCreate(typed);
+          } else {
+            this.currentLabel = this.currentPlaceholder || this.currentLabel;
+            this.currentPlaceholder = "";
+          }
+        }
 
         this.filterOptionsByValue("");
       }, 250);
