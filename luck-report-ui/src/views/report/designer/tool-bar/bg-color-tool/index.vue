@@ -208,7 +208,10 @@ export default {
 <style scoped>
 .bg-color-btn {
   border: none;
-  padding: 0 10px;
+  width: 36px;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0 3px;
 }
 
 .icon-wrapper {

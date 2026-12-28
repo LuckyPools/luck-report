@@ -1,40 +1,50 @@
 <template>
   <div class="ud-toolbar" :style="toolbarStyle" ref="toolbar">
     <div class="ud-toolbar-title">
+      <PreviewTool ref="previewTool" />
+      <PreviewPageTool ref="previewPageTool" />
+      <span class="tool-divider"></span>
+      <SaveTool ref="saveTool" />
+      <SaveAsTool ref="saveAsTool" />
+      <span class="tool-divider"></span>
+      <OpenTool ref="openTool" />
+      <ImportTool ref="importTool" />
+      <span class="tool-divider"></span>
+      <UndoTool ref="undoTool" />
+      <RedoTool ref="redoTool" />
+      <span class="tool-divider"></span>
+      <PrintLineTool ref="printLineTool" />
+      <SearchFormSwitchTool ref="searchFormSwitchTool" />
+      <span class="tool-divider"></span>
+      <SettingsTool ref="settingsTool" />
+      <HelpTool ref="helpTool" />
       <div class="file-info">
         {{ fileName }}
       </div>
-      <PreviewTool ref="previewTool" />
-      <PreviewPageTool ref="previewPageTool" />
-      <SaveTool ref="saveTool" />
-      <SaveAsTool ref="saveAsTool" />
-      <OpenTool ref="openTool" />
-      <ImportTool ref="importTool" />
-      <UndoTool ref="undoTool" />
-      <RedoTool ref="redoTool" />
-      <PrintLineTool ref="printLineTool" />
-      <SearchFormSwitchTool ref="searchFormSwitchTool" />
-      <SettingsTool ref="settingsTool" />
-      <HelpTool ref="helpTool" />
     </div>
     <div class="ud-toolbar-content">
       <div class="toolbar-box">
-        <MergeTool ref="mergeTool" :selectedCells="selectedCells" />
-        <AlignLeftTool ref="alignLeftTool" :selectedCells="selectedCells" />
-        <AlignTopTool ref="alignTool" :selectedCells="selectedCells" />
-        <BorderTool ref="borderTool" :selectedCells="selectedCells" />
-        <FontFamilyTool ref="fontFamilyTool" :selectedCells="selectedCells" />
-        <FontSizeTool ref="fontSizeTool" :selectedCells="selectedCells" />
+        <FontFamilyTool ref="fontFamilyTool" class="font-family-tool tool-dropdown" :selectedCells="selectedCells" />
+        <FontSizeTool ref="fontSizeTool" class="font-size-tool tool-dropdown" :selectedCells="selectedCells" />
+        <span class="tool-divider"></span>
+        <AlignLeftTool ref="alignLeftTool" class="tool-dropdown-compact" :selectedCells="selectedCells" />
+        <AlignTopTool ref="alignTool" class="tool-dropdown-compact" :selectedCells="selectedCells" />
+        <span class="tool-divider"></span>
         <BoldTool ref="boldTool" :selectedCells="selectedCells" />
         <ItalicTool ref="italicTool" :selectedCells="selectedCells" />
         <UnderlineTool ref="underlineTool" :selectedCells="selectedCells" />
+        <span class="tool-divider"></span>
         <FontColorTool ref="fontColorTool" :selectedCells="selectedCells" />
         <BgColorTool ref="bgColorTool" :selectedCells="selectedCells" />
-        <FreezeTool ref="freezeTool" />
+        <span class="tool-divider"></span>
+        <BorderTool ref="borderTool" class="tool-dropdown-compact" :selectedCells="selectedCells" />
+        <FreezeTool ref="freezeTool" class="tool-dropdown-compact" />
+        <MergeTool ref="mergeTool" :selectedCells="selectedCells" />
+        <span class="tool-divider"></span>
         <CrosstabTool ref="crosstabTool" :selectedCells="selectedCells" />
         <ImageTool ref="imageTool" :selectedCells="selectedCells" />
-        <ChartTool ref="chartTool" :selectedCells="selectedCells" />
-        <ZxingTool ref="zxingTool" :selectedCells="selectedCells" />
+        <ChartTool ref="chartTool" class="tool-dropdown-compact" :selectedCells="selectedCells" />
+        <ZxingTool ref="zxingTool" class="tool-dropdown-compact" :selectedCells="selectedCells" />
       </div>
     </div>
   </div>
@@ -155,6 +165,12 @@ export default {
 
 <style scoped>
 .ud-toolbar{
+  --tool-button-width: 38px;
+  --tool-button-margin-x: 2px;
+  --tool-divider-margin-x: 8px;
+  --tool-divider-width: 1px;
+  --tool-button-slot: calc(var(--tool-button-width) + 2 * var(--tool-button-margin-x));
+  --tool-dropdown-width: calc(2 * var(--tool-button-slot) + (2 * var(--tool-divider-margin-x) + var(--tool-divider-width)) / 2);
   width: 100%;
   z-index: 10000;
 }
@@ -164,6 +180,8 @@ export default {
   height: 50px;
   background-color: #00554a;
   color: white;
+  display: flex;
+  align-items: center;
 }
 
 .ud-toolbar-content{
@@ -176,16 +194,65 @@ export default {
 }
 
 .file-info{
-  position: absolute;
-  text-align: center;
-  width: 100%;
   line-height: 50px;
   font-size: 14px;
+  margin-left: 120px;
 }
 
 .tool-button{
   font-size: 16px;
-  margin: 7px 0;
+  width: var(--tool-button-width);
+  box-sizing: border-box;
+  margin: 7px var(--tool-button-margin-x);
+}
+
+.tool-divider{
+  display: inline-block;
+  width: 0;
+  height: 20px;
+  margin: 0 var(--tool-divider-margin-x);
+  border-left: var(--tool-divider-width) solid rgb(0 0 0 / 10%);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.ud-toolbar-title .tool-divider{
+  border-left-color: rgb(255 255 255 / 25%);
+}
+
+.tool-dropdown{
+  width: var(--tool-dropdown-width);
+}
+
+.tool-dropdown ::v-deep .dropdown-buttons,
+.tool-dropdown ::v-deep .u-button{
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tool-dropdown-compact{
+  width: var(--tool-button-width);
+  margin: 0 var(--tool-button-margin-x);
+}
+
+.tool-dropdown-compact ::v-deep .dropdown-buttons{
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tool-dropdown-compact ::v-deep .u-button{
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 2px;
+}
+
+.tool-dropdown-compact ::v-deep .caret{
+  margin-left: 2px;
+}
+
+.font-family-tool ::v-deep .dropdown-buttons .button-text,
+.font-size-tool ::v-deep .dropdown-buttons .button-text{
+  width: calc(100% - 16px);
 }
 
 .tool-button:hover {
@@ -196,6 +263,13 @@ export default {
   font-size: 16px;
   margin: 2px 0;
   border: none;
+}
+
+button.info-button{
+  width: 36px;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 2px 3px;
 }
 
 </style>

@@ -174,7 +174,7 @@ export default {
   justify-content: center;
   width: 28px;
   height: 28px;
-  margin: 4px;
+  margin: 4px 7px;
   border: 1px solid transparent;
   border-radius: 4px;
   cursor: pointer;
